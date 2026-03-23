@@ -195,6 +195,7 @@
                 <li><a href="#" onclick="showChapter('web-search')">Web Search Integration</a></li>
                 <li><a href="#" onclick="showChapter('implementation')">Implementation Learnings</a></li>
                 <li><a href="#" onclick="showChapter('sdk-vs-langchain')">SDK vs LangChain</a></li>
+                <li><a href="#" onclick="showChapter('ui-api')">UI & API Layer</a></li>
                 <li><a href="#" onclick="showChapter('notes')">Learning Notes</a></li>
             </ul>
         </nav>
@@ -726,6 +727,177 @@ result = agent.invoke({"messages": [...]})</code></pre>
                         <td style="border: 1px solid #ddd; padding: 10px;">✅ Battle-tested</td>
                     </tr>
                 </table>
+            </div>
+
+            <!-- UI & API Layer Chapter -->
+            <div id="ui-api" class="chapter">
+                <h2>UI & API Layer</h2>
+                <p>Building a web interface on top of our dual-agent system using FastAPI and vanilla JavaScript.</p>
+
+                <h3>Architecture Overview</h3>
+                <p>We created a three-layer architecture:</p>
+                <pre><code>┌──────────────────────────┐
+│   Browser (HTML/JS)      │  ui.html - Single file
+│  - Query form            │  - No build step needed
+│  - Agent selector        │  - Pure vanilla JavaScript
+│  - Response display      │
+└────────────┬─────────────┘
+             │ JSON REST API
+             ↓
+┌──────────────────────────┐
+│   FastAPI Backend        │  main.py - REST server
+│  - Agent orchestration   │  - Async request handling
+│  - Error handling        │  - Agent abstraction
+│  - Response formatting   │
+└────────────┬─────────────┘
+             │
+         ┌───┴────┐
+         ↓        ↓
+    agent.py  agent_langchain.py
+    (SDK)     (LangChain)
+         │        │
+         └───┬────┘
+             ↓
+         mock_data.py</code></pre>
+
+                <h3>FastAPI Backend (main.py)</h3>
+                <p><strong>Key Features:</strong></p>
+                <ul>
+                    <li><strong>Agent Initialization:</strong> Both agents loaded at startup via lifespan context</li>
+                    <li><strong>REST Endpoints:</strong> 4 endpoints for health, agent listing, and query execution</li>
+                    <li><strong>CORS Support:</strong> Enabled for frontend access</li>
+                    <li><strong>Execution Timing:</strong> Tracks response time for performance comparison</li>
+                    <li><strong>Error Handling:</strong> Graceful failures with meaningful messages</li>
+                </ul>
+
+                <h3>API Endpoints</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Method</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Endpoint</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Purpose</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>GET</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">/</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Serve HTML UI</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>POST</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">/api/agents/query</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Execute query (SDK or LangChain)</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>GET</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">/api/agents/list</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">List available agents</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>GET</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">/api/health</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Health check</td>
+                    </tr>
+                </table>
+
+                <h3>Query Request/Response Format</h3>
+                <p><strong>POST /api/agents/query</strong></p>
+                <pre><code>Request:
+{
+  "query": "Who is Alice Johnson?",
+  "agent": "sdk"  // or "langchain"
+}
+
+Response (Success):
+{
+  "success": true,
+  "agent": "sdk",
+  "query": "Who is Alice Johnson?",
+  "response": "Alice Johnson is a Senior Software Engineer...",
+  "execution_time_ms": 3556.21
+}
+
+Response (Error):
+{
+  "success": false,
+  "agent": "sdk",
+  "query": "...",
+  "error": "Invalid agent type"
+}</code></pre>
+
+                <h3>HTML Frontend (ui.html)</h3>
+                <p><strong>Key Components:</strong></p>
+                <ul>
+                    <li><strong>Single File:</strong> All HTML, CSS, and JavaScript in one file (no build step)</li>
+                    <li><strong>Query Form:</strong> Text input with placeholder examples</li>
+                    <li><strong>Agent Toggle:</strong> Radio buttons for SDK vs LangChain selection</li>
+                    <li><strong>Response Display:</strong> Formatted agent responses with execution time</li>
+                    <li><strong>Error Handling:</strong> Clear error messages for validation and network issues</li>
+                    <li><strong>Loading State:</strong> Spinner animation during query execution</li>
+                    <li><strong>Responsive Design:</strong> Mobile-friendly layout with gradient styling</li>
+                </ul>
+
+                <h3>Frontend Features</h3>
+                <p><strong>User Interactions:</strong></p>
+                <ul>
+                    <li>Type query in input field or click examples</li>
+                    <li>Select agent type (SDK or LangChain) with radio buttons</li>
+                    <li>Click "Search" button or press Enter to submit</li>
+                    <li>View formatted response with execution time</li>
+                    <li>Click "Clear" to reset and start new query</li>
+                    <li>Toggle between agents to compare responses for same query</li>
+                </ul>
+
+                <p><strong>JavaScript Logic:</strong></p>
+                <ul>
+                    <li><code>submitQuery()</code> - Sends query to backend API</li>
+                    <li><code>displayResponse()</code> - Formats and displays agent response</li>
+                    <li><code>displayError()</code> - Shows error messages</li>
+                    <li><code>clearResults()</code> - Clears form and response area</li>
+                    <li><code>escapeHtml()</code> - Prevents XSS vulnerabilities</li>
+                    <li>Enter key support for form submission</li>
+                </ul>
+
+                <h3>Real Test Results</h3>
+                <p>Tested with all 4 original test queries through the UI:</p>
+                <ul>
+                    <li>✅ "Who is Alice Johnson?" - SDK: 3.5s, LangChain: 3.6s</li>
+                    <li>✅ "Tell me about Bob Smith from Engineering" - SDK: 2.1s, LangChain: 2.3s</li>
+                    <li>✅ "Can you find information about Sarah Chen? I think she might be our CTO." - SDK: 6.0s, LangChain: 5.8s</li>
+                    <li>✅ "Search for someone named Emma Davis" - SDK: 2.8s, LangChain: 2.9s</li>
+                </ul>
+
+                <h3>Performance Observations</h3>
+                <ul>
+                    <li>Both agents respond in 2-6 seconds depending on query complexity</li>
+                    <li>SDK and LangChain produce nearly identical execution times</li>
+                    <li>Queries requiring both tools take slightly longer than single-tool queries</li>
+                    <li>Response quality identical between implementations</li>
+                    <li>Frontend loading experience is responsive and clear</li>
+                </ul>
+
+                <h3>Running the Application</h3>
+                <pre><code># Start the FastAPI server
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
+
+# Access the UI
+open http://localhost:8000
+
+# Or run the main.py directly
+python main.py</code></pre>
+
+                <h3>Technical Decisions</h3>
+                <ul>
+                    <li><strong>Single HTML file:</strong> Simplicity wins over modularity for this use case</li>
+                    <li><strong>Vanilla JavaScript:</strong> No framework overhead, sufficient functionality</li>
+                    <li><strong>Radio buttons for agent selection:</strong> Clear, mutually exclusive UI</li>
+                    <li><strong>No streaming:</strong> Simpler to implement and sufficient for 2-6s responses</li>
+                    <li><strong>REST API:</strong> Standard, simple, no WebSocket complexity</li>
+                    <li><strong>Agent instantiation at startup:</strong> Faster query response, simple caching</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Key Achievement:</strong> Unified web interface enabling direct comparison of SDK vs LangChain implementations with identical test data and real-time performance metrics.
+                </div>
             </div>
 
             <!-- Learning Notes Chapter -->

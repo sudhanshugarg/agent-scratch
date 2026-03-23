@@ -1,0 +1,133 @@
+INFO:     Started server process [8094]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+⚙️  Initializing agents...
+Initializing Anthropic SDK agent...
+✅ SDK agent initialized
+Initializing LangChain agent...
+✅ LangChain agent initialized
+✅ All agents ready!
+INFO:     127.0.0.1:57113 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57136 - "GET /api/agents/list HTTP/1.1" 200 OK
+
+--- Agent Iteration 1 ---
+Stop reason: tool_use
+Tool called: search_internal_db
+Tool input: {
+  "person_name": "Alice Johnson"
+}
+
+📊 [TOOL] search_internal_db called with: person_name='Alice Johnson', department='', location=''
+Tool result: {
+  "status": "found",
+  "count": 1,
+  "employees": [
+    {
+      "id": "E001",
+      "name": "Alice Johnson",
+      "title": "Senior Software Engineer",
+      "department": "Engineering",
+      "email": "alice.johnson@company.com",
+      "phone": "+1-555-0101",
+      "location": "San Francisco, CA",
+      "years_at_company": 5,
+      "reports_to": "Bob Smith",
+      "skills": [
+        "Python",
+        "JavaScript",
+        "AWS",
+        "Kubernetes"
+      ]
+    }
+  ]
+}
+Tool called: web_search
+Tool input: {
+  "person_name": "Alice Johnson"
+}
+
+🔍 [TOOL] web_search called with: person_name='Alice Johnson', context=''
+Tool result: {
+  "search results": [
+    {
+      "title": "Alice Johnson - GitHub Profile",
+      "description": "Senior software engineer with expertise in cloud architecture and distributed systems. Open source contributor to several major projects.",
+      "url": "github.com/alice-johnson"
+    },
+    {
+      "title": "Alice Johnson Speaks at Tech Conference",
+      "description": "Alice Johnson presents on 'Scaling Kubernetes in Production' at the 2024 Tech Conference. Watch her insightful talk on container orchestration best practices.",
+      "url": "techconf.com/2024/talks/alice-johnson"
+    }
+  ],
+  "query": "Alice Johnson"
+}
+
+--- Agent Iteration 2 ---
+Stop reason: end_turn
+INFO:     127.0.0.1:57234 - "POST /api/agents/query HTTP/1.1" 200 OK
+
+📊 [TOOL] search_internal_db called with: person_name='Bob Smith', department='Engineering', location=''
+INFO:     127.0.0.1:57274 - "POST /api/agents/query HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57312 - "GET / HTTP/1.1" 200 OK
+
+--- Agent Iteration 1 ---
+Stop reason: tool_use
+Tool called: search_internal_db
+Tool input: {
+  "person_name": "Sarah Chen"
+}
+
+📊 [TOOL] search_internal_db called with: person_name='Sarah Chen', department='', location=''
+Tool result: {
+  "status": "found",
+  "count": 1,
+  "employees": [
+    {
+      "id": "E005",
+      "name": "Sarah Chen",
+      "title": "Chief Technology Officer",
+      "department": "Executive",
+      "email": "sarah.chen@company.com",
+      "phone": "+1-555-0105",
+      "location": "San Francisco, CA",
+      "years_at_company": 12,
+      "reports_to": "CEO",
+      "skills": [
+        "Technology Strategy",
+        "Team Building",
+        "Innovation"
+      ]
+    }
+  ]
+}
+Tool called: web_search
+Tool input: {
+  "person_name": "Sarah Chen",
+  "context": "CTO"
+}
+
+🔍 [TOOL] web_search called with: person_name='Sarah Chen', context='CTO'
+Tool result: {
+  "search results": [
+    {
+      "title": "Person not found in public records",
+      "description": "The person you're searching for doesn't appear to have significant public online presence.",
+      "url": "N/A"
+    }
+  ],
+  "search_context": "CTO",
+  "query": "Sarah Chen CTO"
+}
+
+--- Agent Iteration 2 ---
+Stop reason: end_turn
+INFO:     127.0.0.1:57336 - "POST /api/agents/query HTTP/1.1" 200 OK
+
+📊 [TOOL] search_internal_db called with: person_name='Emma Davis', department='', location=''
+
+🔍 [TOOL] web_search called with: person_name='Emma Davis', context=''
+INFO:     127.0.0.1:57463 - "POST /api/agents/query HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57580 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57582 - "GET /api/agents/list HTTP/1.1" 200 OK
