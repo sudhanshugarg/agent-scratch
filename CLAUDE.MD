@@ -78,10 +78,12 @@ Final consolidated response with information from both sources
 - `docs/index.html` - Knowledge book documenting learnings and concepts
 
 ## Knowledge Documentation
-**Important:** As we discuss, plan, and implement, we should continuously add relevant information to the `docs/index.html` knowledge book. This serves as a comprehensive reference guide covering:
+**IMPORTANT - Auto-Update Rule:** After EVERY significant task, query, implementation step, or discovery, automatically update `docs/index.html` without asking. Add new chapters or update existing ones with:
 - Conceptual understanding (what is an agent, how agents work)
 - LangChain specifics (agent types, tool calling, patterns)
 - Project-specific learning (People Information Agent architecture, design decisions)
+- Implementation patterns and code examples from actual work
 - Best practices and common patterns discovered during development
+- Lessons learned and debugging insights
 
-The book is organized in chapters for easy navigation and is meant to be a living document that grows with our learnings.
+The book is organized in chapters for easy navigation and is meant to be a living document that grows with our learnings. Make updates concise, clear, and actionable.

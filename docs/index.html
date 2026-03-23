@@ -193,6 +193,8 @@
                 <li><a href="#" onclick="showChapter('tools')">Tools & Tool Calling</a></li>
                 <li><a href="#" onclick="showChapter('people-agent')">People Information Agent</a></li>
                 <li><a href="#" onclick="showChapter('web-search')">Web Search Integration</a></li>
+                <li><a href="#" onclick="showChapter('implementation')">Implementation Learnings</a></li>
+                <li><a href="#" onclick="showChapter('sdk-vs-langchain')">SDK vs LangChain</a></li>
                 <li><a href="#" onclick="showChapter('notes')">Learning Notes</a></li>
             </ul>
         </nav>
@@ -495,6 +497,237 @@ Agent consolidates results and returns comprehensive profile</code></pre>
                 <p>We'll start with <strong>mock implementation</strong> to keep development simple, then can upgrade to real API later if needed.</p>
             </div>
 
+            <!-- Implementation Learnings Chapter -->
+            <div id="implementation" class="chapter">
+                <h2>Implementation Learnings</h2>
+                <p>Real-world lessons and code patterns discovered while building the People Information Agent.</p>
+
+                <h3>Using Anthropic SDK Directly vs LangChain</h3>
+                <p>While LangChain is powerful, for agents with custom tool-calling logic, using the <strong>Anthropic SDK directly</strong> provides:</p>
+                <ul>
+                    <li>More explicit control over the agent loop</li>
+                    <li>Direct access to Claude's tool-calling features</li>
+                    <li>Simpler debugging (no abstraction layers)</li>
+                    <li>Smaller dependencies for focused use cases</li>
+                </ul>
+
+                <h3>Tool-Calling Loop Pattern</h3>
+                <p>The core agent loop pattern for Claude tool calling:</p>
+                <pre><code>1. Send user message + tools to Claude
+2. Check response.stop_reason:
+   - If "end_turn" → Extract final response
+   - If "tool_use" → Execute tools and loop
+   - Else → Handle unexpected stop
+
+3. Build message thread:
+   - Add assistant response (with tool calls)
+   - Add user message with tool results
+   - Continue looping until end_turn</code></pre>
+
+                <h3>Key Implementation Details</h3>
+                <ul>
+                    <li><strong>Tool Schemas:</strong> JSON schemas should be clear and specific - helps Claude call tools correctly</li>
+                    <li><strong>Tool Results Format:</strong> Return results as JSON strings for consistency</li>
+                    <li><strong>System Prompt:</strong> Critical for agent behavior - explicitly guide when to use which tool</li>
+                    <li><strong>Message Threading:</strong> Must maintain proper message history with assistant/user roles</li>
+                    <li><strong>Iteration Limits:</strong> Always set max_iterations to prevent infinite loops</li>
+                </ul>
+
+                <h3>Multi-Tool Decision Making</h3>
+                <p>When an agent has multiple tools, it can intelligently choose which to use:</p>
+                <pre><code>Query: "Who is Alice Johnson?"
+↓
+Agent reasoning: "This could be both internal and public"
+↓
+Agent action 1: Call search_internal_db
+↓
+Check results: Found internal employee
+↓
+Agent action 2: Also call web_search for complete picture
+↓
+Agent consolidates both sources
+↓
+Returns comprehensive response</code></pre>
+
+                <h3>Debugging Agent Behavior</h3>
+                <p>Essential debugging techniques:</p>
+                <ul>
+                    <li>Print <code>response.stop_reason</code> to see why agent stopped</li>
+                    <li>Log tool calls and inputs before execution</li>
+                    <li>Display tool results to verify they're well-formatted</li>
+                    <li>Check message threading - misaligned messages cause agent confusion</li>
+                </ul>
+
+                <h3>Real Test Results</h3>
+                <p>Our People Information Agent successfully:</p>
+                <ul>
+                    <li>Intelligently chose to use both web_search and search_internal_db for "Alice Johnson"</li>
+                    <li>Correctly identified internal employees and retrieved all relevant details</li>
+                    <li>Consolidated results from multiple sources into coherent responses</li>
+                    <li>Handled edge cases (unknown people, internal-only vs public figures)</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Model Used:</strong> claude-haiku-4-5-20251001 was most reliable for tool calling in our testing environment.
+                </div>
+            </div>
+
+            <!-- SDK vs LangChain Chapter -->
+            <div id="sdk-vs-langchain" class="chapter">
+                <h2>Anthropic SDK vs LangChain Comparison</h2>
+                <p>We built the same agent in two ways to understand the differences and tradeoffs. Both approaches work perfectly—the choice depends on your needs.</p>
+
+                <h3>Quick Summary</h3>
+                <ul>
+                    <li><strong>SDK (Direct):</strong> More control, fewer abstractions, simpler for focused agents</li>
+                    <li><strong>LangChain:</strong> More abstraction, ecosystem integration, better for scaling</li>
+                </ul>
+
+                <h3>Code Size Comparison</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Aspect</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">SDK Version</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">LangChain Version</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Total Lines</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">~220</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">~110</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Agent Loop</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">~85 lines (explicit)</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">1 line (abstracted)</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Tool Definitions</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Manual JSON schema</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">@tool decorator (auto-schema)</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Implementation Time</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">~30 mins</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">~20 mins</td>
+                    </tr>
+                </table>
+
+                <h3>SDK Approach - Direct Control</h3>
+                <pre><code># Tool definition - explicit JSON schema
+TOOLS = [
+    {
+        "name": "web_search",
+        "description": "Search the web",
+        "input_schema": {
+            "type": "object",
+            "properties": {...},
+            "required": ["person_name"]
+        }
+    }
+]
+
+# Agent loop - you write it explicitly
+while iteration < max_iterations:
+    response = client.messages.create(
+        model="claude-haiku",
+        tools=TOOLS,
+        messages=messages
+    )
+
+    if response.stop_reason == "end_turn":
+        return final_response
+    elif response.stop_reason == "tool_use":
+        # You handle tool execution and message threading
+        # You manage the loop progression</code></pre>
+
+                <h3>LangChain Approach - Framework Abstraction</h3>
+                <pre><code># Tool definition - automatic schema generation
+@tool
+def web_search(person_name: str, context: str = "") -> str:
+    """Search the web for information about a person."""
+    return json.dumps(results)
+
+# Agent setup - framework handles the loop
+llm = ChatAnthropic(model="claude-haiku")
+agent = create_react_agent(llm, tools, prompt=system_prompt)
+
+# Running is simplified
+result = agent.invoke({"messages": [...]})</code></pre>
+
+                <h3>Test Results</h3>
+                <p><strong>Both versions produced identical output quality:</strong></p>
+                <ul>
+                    <li>✅ "Alice Johnson" → Found both internal employee and public profile</li>
+                    <li>✅ "Bob Smith Engineering" → Correctly filtered by department</li>
+                    <li>✅ "Sarah Chen CTO" → Identified and confirmed role</li>
+                    <li>✅ "Emma Davis" → Found internal employee, handled no public data</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Key Finding:</strong> Both approaches work equally well. The choice depends on whether you value explicit control (SDK) or productivity/ecosystem integration (LangChain).
+                </div>
+
+                <h3>When to Use Each</h3>
+                <p><strong>Use SDK directly if:</strong></p>
+                <ul>
+                    <li>You want maximum control over behavior</li>
+                    <li>Building a simple, focused agent</li>
+                    <li>Need to understand exactly what's happening</li>
+                    <li>Prefer minimal dependencies</li>
+                    <li>Prototyping and iterating quickly</li>
+                    <li>Need to debug specific behavior</li>
+                </ul>
+
+                <p><strong>Use LangChain if:</strong></p>
+                <ul>
+                    <li>Need to integrate with other tools/systems</li>
+                    <li>Building complex multi-step workflows</li>
+                    <li>Want to reuse ecosystem patterns</li>
+                    <li>Need production-ready patterns</li>
+                    <li>Want to add memory/context management</li>
+                    <li>Building for a team (standardized approach)</li>
+                </ul>
+
+                <h3>Advantages & Disadvantages</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Aspect</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">SDK</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">LangChain</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Control</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Complete</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ Limited by framework</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Code Simplicity</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ More verbose</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Very concise</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Debugging</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Easy - see each step</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ Abstracted away</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Ecosystem</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ Minimal</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ 100+ integrations</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Dependencies</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Minimal</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ More packages</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Production Ready</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Yes, but reinvent</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Battle-tested</td>
+                    </tr>
+                </table>
+            </div>
+
             <!-- Learning Notes Chapter -->
             <div id="notes" class="chapter">
                 <h2>Learning Notes</h2>
@@ -506,6 +739,8 @@ Agent consolidates results and returns comprehensive profile</code></pre>
                     <li>Tool design is critical - clear descriptions help the LLM choose correctly</li>
                     <li>Tool-calling agents are efficient and well-suited for modern LLMs</li>
                     <li>Combining multiple data sources requires consolidation logic</li>
+                    <li>Direct SDK usage can be simpler than frameworks for focused agent patterns</li>
+                    <li>Mock data enables rapid iteration and testing without external APIs</li>
                 </ul>
 
                 <h3>Common Patterns</h3>
@@ -513,11 +748,30 @@ Agent consolidates results and returns comprehensive profile</code></pre>
                     <li>Agents often need multiple iterations to solve complex problems</li>
                     <li>Error handling in tools is important for agent resilience</li>
                     <li>Tool results should be formatted clearly for agent understanding</li>
+                    <li>System prompts guide agent behavior more than tool names alone</li>
+                    <li>Proper message threading is critical for maintaining agent context</li>
                 </ul>
 
-                <div class="note">
-                    <strong>Note:</strong> This section will be updated as we discover more patterns and best practices during implementation.
-                </div>
+                <h3>SDK vs LangChain Lessons</h3>
+                <ul>
+                    <li>Both approaches work equally well for tool-calling agents</li>
+                    <li>SDK gives you explicit control over every step of the agent loop</li>
+                    <li>LangChain abstracts away complexity but reduces visibility</li>
+                    <li>Tool definition is easier in LangChain (@tool decorator)</li>
+                    <li>For simple agents, SDK is faster to understand and debug</li>
+                    <li>For complex workflows, LangChain's ecosystem is invaluable</li>
+                    <li>Both produce identical agent behavior and output quality</li>
+                </ul>
+
+                <h3>Next Exploration Areas</h3>
+                <ul>
+                    <li>Real web search API integration (SerpAPI, Google Custom Search)</li>
+                    <li>Multi-turn conversation with memory/context management</li>
+                    <li>Parallel tool execution for faster responses</li>
+                    <li>Agent reflection and self-correction patterns</li>
+                    <li>Streaming responses for real-time feedback</li>
+                    <li>Agent monitoring and observability</li>
+                </ul>
             </div>
         </main>
 
