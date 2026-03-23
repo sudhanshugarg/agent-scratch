@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangChain Agent Development - Knowledge Book</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        nav {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        nav h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav li {
+            margin: 10px 0;
+        }
+
+        nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        main {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chapter {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .chapter.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .chapter h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .chapter h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .chapter p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .chapter ul, .chapter ol {
+            margin: 15px 0 15px 30px;
+        }
+
+        .chapter li {
+            margin-bottom: 10px;
+        }
+
+        .chapter code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+
+        .chapter pre {
+            background-color: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .chapter pre code {
+            color: #333;
+            padding: 0;
+        }
+
+        .note {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .note strong {
+            color: #2196F3;
+        }
+
+        footer {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 LangChain Agent Development</h1>
+            <p>A comprehensive knowledge book for building intelligent agents with LangChain</p>
+        </header>
+
+        <nav>
+            <h2>Table of Contents</h2>
+            <ul>
+                <li><a href="#" onclick="showChapter('intro')">Introduction</a></li>
+                <li><a href="#" onclick="showChapter('what-is-agent')">What is an Agent?</a></li>
+                <li><a href="#" onclick="showChapter('langchain-agents')">LangChain Agent Types</a></li>
+                <li><a href="#" onclick="showChapter('tools')">Tools & Tool Calling</a></li>
+                <li><a href="#" onclick="showChapter('people-agent')">People Information Agent</a></li>
+                <li><a href="#" onclick="showChapter('web-search')">Web Search Integration</a></li>
+                <li><a href="#" onclick="showChapter('notes')">Learning Notes</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <!-- Introduction Chapter -->
+            <div id="intro" class="chapter active">
+                <h2>Introduction</h2>
+                <p>Welcome to the LangChain Agent Development Knowledge Book. This is a living document that captures our learnings as we build a sophisticated People Information Agent using LangChain.</p>
+
+                <h3>Project Overview</h3>
+                <p>We are building a <strong>People Information Agent</strong> that can intelligently search for and compile information about individuals from multiple sources:</p>
+                <ul>
+                    <li>Web search for public information</li>
+                    <li>Internal database for company-specific data</li>
+                </ul>
+
+                <h3>Learning Goals</h3>
+                <p>Through this project, we will understand:</p>
+                <ul>
+                    <li>What agents are and how they work</li>
+                    <li>Different types of agents in LangChain</li>
+                    <li>How to create and use tools</li>
+                    <li>Tool calling and decision-making in agents</li>
+                    <li>Integration with external APIs and databases</li>
+                    <li>Agent orchestration and execution</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Note:</strong> This book will be updated as we progress through the development. Each chapter covers both conceptual understanding and practical implementation details.
+                </div>
+            </div>
+
+            <!-- What is an Agent Chapter -->
+            <div id="what-is-agent" class="chapter">
+                <h2>What is an Agent?</h2>
+                <p>An <strong>agent</strong> is an autonomous system that perceives its environment, makes decisions, and takes actions to achieve specific goals. In the context of LLMs (Large Language Models), an agent is a reasoning system powered by an LLM that can use tools and make multi-step decisions.</p>
+
+                <h3>Core Components</h3>
+                <ul>
+                    <li><strong>Language Model:</strong> The "brain" that processes information and makes decisions</li>
+                    <li><strong>Tools:</strong> Functions or APIs the agent can use to gather information or perform actions</li>
+                    <li><strong>Executor:</strong> The system that runs the agent's decision-making loop</li>
+                    <li><strong>Memory:</strong> Context and history of previous steps</li>
+                </ul>
+
+                <h3>How Agents Work</h3>
+                <p>Agents follow a reasoning loop:</p>
+                <ol>
+                    <li><strong>Observe:</strong> Receive input from the user</li>
+                    <li><strong>Think:</strong> Use the LLM to analyze the input and decide what to do</li>
+                    <li><strong>Act:</strong> Use a tool if needed, or generate a response</li>
+                    <li><strong>Reflect:</strong> Evaluate the result and decide on next steps</li>
+                    <li><strong>Repeat:</strong> Continue until a final answer is reached</li>
+                </ol>
+
+                <h3>Key Difference: Agents vs. Chains</h3>
+                <p><strong>Chains</strong> follow a predetermined sequence of steps. <strong>Agents</strong> dynamically decide which steps to take based on the input and context. This makes agents more flexible and capable of handling complex, multi-step problems.</p>
+
+                <h3>Agent Loop Diagram</h3>
+                <pre><code>┌─────────────────┐
+│   User Input    │
+└────────┬────────┘
+         │
+         ▼
+    ┌────────────────────┐
+    │  LLM analyzes      │
+    │  input & decides   │
+    └────────┬───────────┘
+             │
+      ┌──────┴──────┐
+      │             │
+      ▼             ▼
+  Use Tool?    Final Answer?
+      │             │
+     YES           YES
+      │             │
+      ▼             ▼
+  ┌──────────┐  ┌─────────────┐
+  │Execute   │  │Return Result│
+  │Tool      │  │to User      │
+  └────┬─────┘  └─────────────┘
+       │
+       └─────────┐
+                 │
+          ┌──────▼────────┐
+          │Check Result & │
+          │Decide Next    │
+          └───────────────┘</code></pre>
+
+                <div class="note">
+                    <strong>Real-World Example:</strong> Our People Information Agent receives a query like "Who is Alice Johnson?". It decides to search both the web and internal database, combines the results, and presents them to the user.
+                </div>
+            </div>
+
+            <!-- LangChain Agent Types Chapter -->
+            <div id="langchain-agents" class="chapter">
+                <h2>LangChain Agent Types</h2>
+                <p>LangChain provides several built-in agent types, each suited for different use cases. Here are the main ones:</p>
+
+                <h3>1. ReAct (Reasoning + Acting) Agent</h3>
+                <p><strong>Best for:</strong> General-purpose reasoning with tools</p>
+                <p>ReAct agents use an interleaved pattern of thought, action, and observation. They explicitly show their reasoning process, making them interpretable and suitable for complex problems.</p>
+                <ul>
+                    <li>Thought → Action → Observation → Thought → ...</li>
+                    <li>Works well with tools that provide structured outputs</li>
+                    <li>More verbosity (useful for debugging)</li>
+                </ul>
+
+                <h3>2. Tool-Calling Agent</h3>
+                <p><strong>Best for:</strong> Models with native tool-calling capabilities</p>
+                <p>This agent type leverages models like Claude, GPT-4, and others that have native tool-calling support. These models can directly specify which tool to use and with what parameters.</p>
+                <ul>
+                    <li>More efficient than ReAct for capable models</li>
+                    <li>Leverages model's built-in tool-calling abilities</li>
+                    <li>Recommended for Claude and modern OpenAI models</li>
+                </ul>
+
+                <h3>3. OpenAI Functions Agent</h3>
+                <p><strong>Best for:</strong> OpenAI models with function calling</p>
+                <p>Specifically designed for OpenAI's function calling API. Works seamlessly with GPT-3.5 and GPT-4.</p>
+
+                <h3>4. Conversational Agent</h3>
+                <p><strong>Best for:</strong> Multi-turn conversations with memory</p>
+                <p>Maintains conversation history and context across multiple turns. Better at remembering what was discussed earlier.</p>
+
+                <h3>5. Structured Output Agent</h3>
+                <p><strong>Best for:</strong> When you need guaranteed structured outputs</p>
+                <p>Forces the agent to return responses in a specific format (JSON, etc.)</p>
+
+                <h3>Comparison Table</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Agent Type</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Best Use Case</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Key Feature</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;">ReAct</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Complex reasoning problems</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Explicit thought process</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;">Tool-Calling</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Modern LLMs (Claude, GPT-4)</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Native tool support</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;">OpenAI Functions</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">OpenAI models specifically</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Function calling API</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;">Conversational</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Multi-turn chat</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Memory management</td>
+                    </tr>
+                </table>
+
+                <h3>For Our People Information Agent</h3>
+                <p>We will likely use the <strong>Tool-Calling Agent</strong> because:</p>
+                <ul>
+                    <li>We're using Claude (has native tool-calling)</li>
+                    <li>It's more efficient than ReAct</li>
+                    <li>It naturally fits our use case of deciding between web search and internal DB</li>
+                </ul>
+            </div>
+
+            <!-- Tools Chapter -->
+            <div id="tools" class="chapter">
+                <h2>Tools & Tool Calling</h2>
+                <p>Tools are the interface between the agent and the external world. They allow the agent to perform actions, retrieve information, or interact with systems beyond the LLM.</p>
+
+                <h3>What is a Tool?</h3>
+                <p>A tool is a function or API endpoint that an agent can invoke. In LangChain, tools have:</p>
+                <ul>
+                    <li><strong>Name:</strong> Identifier for the tool (e.g., "web_search")</li>
+                    <li><strong>Description:</strong> Natural language explanation of what the tool does</li>
+                    <li><strong>Input Schema:</strong> Definition of parameters the tool accepts</li>
+                    <li><strong>Implementation:</strong> The actual function that executes</li>
+                </ul>
+
+                <h3>Tool Calling Process</h3>
+                <ol>
+                    <li>Agent receives a user query</li>
+                    <li>LLM analyzes available tools and determines which one(s) to use</li>
+                    <li>LLM specifies tool name and required parameters</li>
+                    <li>Tool executor runs the specified tool</li>
+                    <li>Tool returns results to the agent</li>
+                    <li>Agent uses results to make final decision or call another tool</li>
+                </ol>
+
+                <h3>Tool Design Best Practices</h3>
+                <ul>
+                    <li><strong>Clear Names:</strong> Tool names should be descriptive (e.g., "search_internal_db" not "func1")</li>
+                    <li><strong>Good Descriptions:</strong> Descriptions help the LLM decide when to use the tool</li>
+                    <li><strong>Focused Purpose:</strong> Each tool should do one thing well</li>
+                    <li><strong>Error Handling:</strong> Tools should gracefully handle errors</li>
+                    <li><strong>Performance:</strong> Tools should return results quickly</li>
+                </ul>
+
+                <h3>Example Tool Definition</h3>
+                <pre><code>{
+    "name": "web_search",
+    "description": "Search the web for information about a person",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "person_name": {
+                "type": "string",
+                "description": "Full name of the person to search for"
+            },
+            "query_context": {
+                "type": "string",
+                "description": "Additional context (e.g., 'software engineer', 'author')"
+            }
+        },
+        "required": ["person_name"]
+    }
+}</code></pre>
+            </div>
+
+            <!-- People Information Agent Chapter -->
+            <div id="people-agent" class="chapter">
+                <h2>People Information Agent</h2>
+                <p>Our specific implementation: an agent designed to find and consolidate information about individuals from multiple sources.</p>
+
+                <h3>Architecture</h3>
+                <p>The People Information Agent uses two main tools:</p>
+
+                <h4>1. Web Search Tool</h4>
+                <ul>
+                    <li>Searches public information across the internet</li>
+                    <li>Finds professional profiles, articles, social media</li>
+                    <li>Input: person_name, optional context</li>
+                    <li>Output: Relevant search results with descriptions</li>
+                </ul>
+
+                <h4>2. Internal Database Tool</h4>
+                <ul>
+                    <li>Queries company/organization internal database</li>
+                    <li>Retrieves employee information, departments, contacts</li>
+                    <li>Input: person_name, optional filters (department, location)</li>
+                    <li>Output: Structured employee/contact information</li>
+                </ul>
+
+                <h3>Decision Logic</h3>
+                <p>The agent intelligently decides which tool(s) to use:</p>
+                <ul>
+                    <li><strong>Internal employee names:</strong> Use internal DB, optionally supplement with web search</li>
+                    <li><strong>Public figures/celebrities:</strong> Use web search</li>
+                    <li><strong>Unknown names:</strong> Try both sources</li>
+                    <li><strong>Hybrid queries:</strong> Use both tools and consolidate results</li>
+                </ul>
+
+                <h3>Execution Flow</h3>
+                <pre><code>"Tell me about Alice Johnson from our company"
+        │
+        ▼
+LLM recognizes this is an internal query
+        │
+        ▼
+Agent calls: search_internal_db(person_name="Alice Johnson")
+        │
+        ▼
+Tool returns: {name, department, email, phone, title, location}
+        │
+        ▼
+Agent optionally calls: web_search(person_name="Alice Johnson")
+        │
+        ▼
+Agent consolidates results and returns comprehensive profile</code></pre>
+            </div>
+
+            <!-- Web Search Integration Chapter -->
+            <div id="web-search" class="chapter">
+                <h2>Web Search Integration</h2>
+                <p>Integrating web search capabilities into agents opens up access to real-time, public information.</p>
+
+                <h3>Implementation Options</h3>
+
+                <h4>1. Mock/Simulated Search</h4>
+                <p><strong>Best for:</strong> Development and testing</p>
+                <ul>
+                    <li>Returns pre-defined results for testing</li>
+                    <li>No API keys needed</li>
+                    <li>Fast feedback loops</li>
+                </ul>
+
+                <h4>2. Real Web Search APIs</h4>
+                <p><strong>Popular options:</strong></p>
+                <ul>
+                    <li><strong>SerpAPI:</strong> Google Search results</li>
+                    <li><strong>Google Custom Search:</strong> Customizable search</li>
+                    <li><strong>Bing Web Search:</strong> Microsoft's search</li>
+                    <li><strong>DuckDuckGo API:</strong> Privacy-focused</li>
+                </ul>
+
+                <h3>For Our Project</h3>
+                <p>We'll start with <strong>mock implementation</strong> to keep development simple, then can upgrade to real API later if needed.</p>
+            </div>
+
+            <!-- Learning Notes Chapter -->
+            <div id="notes" class="chapter">
+                <h2>Learning Notes</h2>
+                <p>This section captures key insights and discoveries as we build the agent.</p>
+
+                <h3>Key Takeaways</h3>
+                <ul>
+                    <li>Agents are more flexible than chains for dynamic decision-making</li>
+                    <li>Tool design is critical - clear descriptions help the LLM choose correctly</li>
+                    <li>Tool-calling agents are efficient and well-suited for modern LLMs</li>
+                    <li>Combining multiple data sources requires consolidation logic</li>
+                </ul>
+
+                <h3>Common Patterns</h3>
+                <ul>
+                    <li>Agents often need multiple iterations to solve complex problems</li>
+                    <li>Error handling in tools is important for agent resilience</li>
+                    <li>Tool results should be formatted clearly for agent understanding</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Note:</strong> This section will be updated as we discover more patterns and best practices during implementation.
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 LangChain Agent Development Knowledge Book | A living document</p>
+        </footer>
+    </div>
+
+    <script>
+        function showChapter(chapterId) {
+            // Hide all chapters
+            const chapters = document.querySelectorAll('.chapter');
+            chapters.forEach(ch => ch.classList.remove('active'));
+
+            // Show selected chapter
+            const selected = document.getElementById(chapterId);
+            if (selected) {
+                selected.classList.add('active');
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            return false; // Prevent default link behavior
+        }
+    </script>
+</body>
+</html>
