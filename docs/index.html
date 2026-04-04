@@ -196,6 +196,7 @@
                 <li><a href="#" onclick="showChapter('implementation')">Implementation Learnings</a></li>
                 <li><a href="#" onclick="showChapter('sdk-vs-langchain')">SDK vs LangChain</a></li>
                 <li><a href="#" onclick="showChapter('ui-api')">UI & API Layer</a></li>
+                <li><a href="#" onclick="showChapter('ui-frameworks')">UI/Backend Framework Options</a></li>
                 <li><a href="#" onclick="showChapter('notes')">Learning Notes</a></li>
             </ul>
         </nav>
@@ -897,6 +898,514 @@ python main.py</code></pre>
 
                 <div class="note">
                     <strong>Key Achievement:</strong> Unified web interface enabling direct comparison of SDK vs LangChain implementations with identical test data and real-time performance metrics.
+                </div>
+            </div>
+
+            <!-- UI/Backend Framework Options Chapter -->
+            <div id="ui-frameworks" class="chapter">
+                <h2>UI & Backend Framework Options</h2>
+                <p>When building a web interface for AI agents, you have several framework choices for both the backend and frontend. Each has different strengths, trade-offs, and feature sets. This chapter compares popular options.</p>
+
+                <h3>Backend Frameworks Overview</h3>
+                <p>The backend framework handles API endpoints, request routing, and communication with agents.</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Framework</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Type</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Learning Curve</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Performance</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Async Support</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>FastAPI</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Modern, async-first</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Easy</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Very fast</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Built-in</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Flask</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Lightweight, synchronous</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Very easy</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Good</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ Extension needed</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Django</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Full-featured framework</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Medium</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Good</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">⚠️ Extension needed</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Starlette</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Lightweight, async</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Easy</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Very fast</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Built-in</td>
+                    </tr>
+                </table>
+
+                <h3>FastAPI (Our Choice)</h3>
+                <p><strong>FastAPI</strong> is a modern Python web framework built on Starlette and Pydantic.</p>
+
+                <h4>Pros:</h4>
+                <ul>
+                    <li><strong>Automatic Documentation</strong> - Swagger UI and ReDoc auto-generated at /docs</li>
+                    <li><strong>Type Validation</strong> - Pydantic models validate requests/responses automatically</li>
+                    <li><strong>Async by Default</strong> - Native async/await support for high concurrency</li>
+                    <li><strong>Very Fast</strong> - One of the fastest Python frameworks (benchmarks: near Node.js speeds)</li>
+                    <li><strong>Modern Python</strong> - Uses Python 3.6+ features like type hints</li>
+                    <li><strong>Easy to Learn</strong> - Simple decorator-based routing</li>
+                    <li><strong>Built-in CORS</strong> - Easy to enable CORS for frontend access</li>
+                    <li><strong>Error Handling</strong> - Built-in exception handlers with proper HTTP responses</li>
+                    <li><strong>Testing</strong> - TestClient makes testing simple</li>
+                    <li><strong>Active Community</strong> - Growing ecosystem and good documentation</li>
+                </ul>
+
+                <h4>Cons:</h4>
+                <ul>
+                    <li><strong>Newer Framework</strong> - Less battle-tested than Flask/Django</li>
+                    <li><strong>Smaller Ecosystem</strong> - Fewer third-party extensions vs Django</li>
+                    <li><strong>Learning Curve for Async</strong> - Async patterns require understanding of coroutines</li>
+                    <li><strong>Async Complexity</strong> - Mixing sync/async code can be tricky</li>
+                </ul>
+
+                <h4>Best For:</h4>
+                <ul>
+                    <li>REST APIs (especially with JSON)</li>
+                    <li>Real-time features requiring async</li>
+                    <li>Projects that need auto-generated API docs</li>
+                    <li>New projects prioritizing modern Python</li>
+                    <li>Microservices and high-performance APIs</li>
+                </ul>
+
+                <h4>Code Example:</h4>
+                <pre><code>from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Query(BaseModel):
+    text: str
+    agent: str
+
+@app.post("/api/query")
+async def query_agent(request: Query):
+    # Handle request with auto validation
+    # Type hints enable IDE autocomplete
+    return {"result": "..."}
+
+# Auto-generated docs at:
+# - http://localhost:8000/docs (Swagger)
+# - http://localhost:8000/redoc (ReDoc)</code></pre>
+
+                <hr style="margin: 30px 0; border: 1px solid #ddd;">
+
+                <h3>Flask (Lightweight Alternative)</h3>
+                <p><strong>Flask</strong> is a minimal, lightweight web framework ("micro" framework).</p>
+
+                <h4>Pros:</h4>
+                <ul>
+                    <li><strong>Very Simple</strong> - Minimal boilerplate, easy to get started</li>
+                    <li><strong>Lightweight</strong> - Tiny dependencies, fast startup</li>
+                    <li><strong>Flexible</strong> - Plug and play with any tools you want</li>
+                    <li><strong>Mature</strong> - Battle-tested, stable, huge community</li>
+                    <li><strong>Low Barrier to Entry</strong> - Great for learning</li>
+                    <li><strong>Easy to Prototype</strong> - Get running in minutes</li>
+                    <li><strong>Debugging</strong> - Flask debugger is excellent</li>
+                    <li><strong>Lots of Extensions</strong> - Flask-SQLAlchemy, Flask-Auth, etc.</li>
+                </ul>
+
+                <h4>Cons:</h4>
+                <ul>
+                    <li><strong>Synchronous by Default</strong> - Limited async support</li>
+                    <li><strong>No Auto Validation</strong> - Must manually validate request data</li>
+                    <li><strong>Manual API Docs</strong> - No auto-generated documentation</li>
+                    <li><strong>Slower</strong> - Synchronous execution limits throughput</li>
+                    <li><strong>Scaling Complexity</strong> - Async handling requires more work</li>
+                    <li><strong>Type Hints Limited</strong> - Not well integrated with type validation</li>
+                </ul>
+
+                <h4>Best For:</h4>
+                <ul>
+                    <li>Simple CRUD applications</li>
+                    <li>Server-rendered web applications</li>
+                    <li>Learning web development</li>
+                    <li>Rapid prototyping</li>
+                    <li>Small to medium projects</li>
+                    <li>Monolithic applications</li>
+                </ul>
+
+                <h4>Code Example:</h4>
+                <pre><code>from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/api/query', methods=['POST'])
+def query_agent():
+    # Manual request handling and validation
+    data = request.get_json()
+    text = data.get('text')  # No auto validation
+    agent = data.get('agent')
+
+    # Must check for None, validate types, etc.
+    if not text or not agent:
+        return {'error': 'Missing fields'}, 400
+
+    return {'result': '...'}
+
+# No auto-generated API docs
+# Must use Flask-RESTX or Flasgger for Swagger</code></pre>
+
+                <hr style="margin: 30px 0; border: 1px solid #ddd;">
+
+                <h3>Django (Full-Featured)</h3>
+                <p><strong>Django</strong> is a comprehensive, batteries-included web framework.</p>
+
+                <h4>Pros:</h4>
+                <ul>
+                    <li><strong>All-Inclusive</strong> - Auth, ORM, admin panel, forms, migrations built-in</li>
+                    <li><strong>Very Mature</strong> - Used in production at scale by major companies</li>
+                    <li><strong>Huge Community</strong> - Massive ecosystem of packages</li>
+                    <li><strong>ORM Built-in</strong> - Django ORM handles database queries elegantly</li>
+                    <li><strong>Admin Interface</strong> - Auto-generated admin panel with just a few lines</li>
+                    <li><strong>Security Features</strong> - CSRF protection, SQL injection prevention built-in</li>
+                    <li><strong>REST Framework</strong> - Django REST Framework is industry standard</li>
+                    <li><strong>Scalability</strong> - Proven at large scale</li>
+                </ul>
+
+                <h4>Cons:</h4>
+                <ul>
+                    <li><strong>Heavyweight</strong> - Large framework with many conventions</li>
+                    <li><strong>Steep Learning Curve</strong> - Many concepts to understand</li>
+                    <li><strong>Slow for Simple APIs</strong> - Overkill for simple REST endpoints</li>
+                    <li><strong>Async Support Limited</strong> - Django 3.1+ has async, but not first-class</li>
+                    <li><strong>Configuration Heavy</strong> - settings.py can get complex</li>
+                    <li><strong>Slower Startup</strong> - More modules loaded on start</li>
+                </ul>
+
+                <h4>Best For:</h4>
+                <ul>
+                    <li>Full-featured web applications</li>
+                    <li>Content management systems</li>
+                    <li>Projects with complex data models</li>
+                    <li>Needs built-in admin interface</li>
+                    <li>Large teams needing conventions</li>
+                    <li>Long-term, evolving projects</li>
+                </ul>
+
+                <h4>Code Example (with Django REST Framework):</h4>
+                <pre><code>from django.urls import path
+from rest_framework import viewsets, serializers
+
+class QuerySerializer(serializers.Serializer):
+    text = serializers.CharField()
+    agent = serializers.ChoiceField(choices=['sdk', 'langchain'])
+
+class QueryViewSet(viewsets.ViewSet):
+    def create(self, request):
+        serializer = QuerySerializer(data=request.data)
+        if serializer.is_valid():
+            # Process query
+            return Response({'result': '...'})
+        return Response(serializer.errors, status=400)</code></pre>
+
+                <hr style="margin: 30px 0; border: 1px solid #ddd;">
+
+                <h3>Frontend Options</h3>
+                <p>Different approaches to building the user interface.</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Option</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Type</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Build Step</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Complexity</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Performance</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Vanilla HTML/JS</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">No framework</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">❌ None</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Low</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Excellent</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>React</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">SPA Framework</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Yes (Webpack/Vite)</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">High</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Very good</td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Vue</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">SPA Framework</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Yes (Vite)</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Medium</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Very good</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Svelte</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Compiler</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">✅ Yes (Vite)</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Low-Medium</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Excellent</td>
+                    </tr>
+                </table>
+
+                <h3>Vanilla HTML/JavaScript (Our Choice)</h3>
+                <p><strong>Vanilla HTML/CSS/JavaScript</strong> - Pure browser APIs, no framework.</p>
+
+                <h4>Pros:</h4>
+                <ul>
+                    <li><strong>No Build Step</strong> - Deploy single HTML file directly</li>
+                    <li><strong>Zero Dependencies</strong> - No npm packages needed</li>
+                    <li><strong>Smallest Bundle</strong> - Fastest download and startup</li>
+                    <li><strong>Easy Deployment</strong> - Just serve static HTML file</li>
+                    <li><strong>Direct Browser APIs</strong> - Full control over DOM, no abstraction</li>
+                    <li><strong>Simple to Understand</strong> - Clear, direct code path</li>
+                    <li><strong>Low Maintenance</strong> - No dependency updates to worry about</li>
+                </ul>
+
+                <h4>Cons:</h4>
+                <ul>
+                    <li><strong>Manual DOM Management</strong> - Must manually update the DOM</li>
+                    <li><strong>No Component Reuse</strong> - Hard to create reusable UI pieces</li>
+                    <li><strong>State Management Complex</strong> - Must manually manage state</li>
+                    <li><strong>Scaling Issues</strong> - Hard to maintain as app grows</li>
+                    <li><strong>Testing Difficult</strong> - No built-in testing utilities</li>
+                    <li><strong>Poor for Complex UIs</strong> - Reactive updates harder</li>
+                </ul>
+
+                <h4>Best For:</h4>
+                <ul>
+                    <li>Simple query/response forms</li>
+                    <li>Rapid prototyping without build tools</li>
+                    <li>Learning web development basics</li>
+                    <li>Minimal dependencies projects</li>
+                    <li>Static content with light interactivity</li>
+                    <li>Embedded widgets or demos</li>
+                </ul>
+
+                <h4>Perfect Example (Our UI):</h4>
+                <pre><code>&lt;!-- Single HTML file, no build needed --&gt;
+&lt;input id="query" type="text" /&gt;
+&lt;button onclick="submitQuery()"&gt;Search&lt;/button&gt;
+&lt;div id="response"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+async function submitQuery() {
+    const query = document.getElementById('query').value;
+    const response = await fetch('/api/agents/query', {
+        method: 'POST',
+        body: JSON.stringify({query, agent: 'sdk'})
+    });
+    const data = await response.json();
+    document.getElementById('response').textContent = data.response;
+}
+&lt;/script&gt;</code></pre>
+
+                <hr style="margin: 30px 0; border: 1px solid #ddd;">
+
+                <h3>React (Full-Featured Frontend)</h3>
+                <p><strong>React</strong> is a library for building interactive user interfaces with components.</p>
+
+                <h4>Pros:</h4>
+                <ul>
+                    <li><strong>Component-Based</strong> - Reusable UI components</li>
+                    <li><strong>Reactive Updates</strong> - Automatic DOM updates on state change</li>
+                    <li><strong>Large Ecosystem</strong> - Thousands of libraries and tools</li>
+                    <li><strong>Virtual DOM</strong> - Efficient updates</li>
+                    <li><strong>Developer Tools</strong> - Excellent debugging experience</li>
+                    <li><strong>Jobs Market</strong> - Most in-demand frontend framework</li>
+                    <li><strong>Learning Resources</strong> - Tons of tutorials and courses</li>
+                    <li><strong>Scales Well</strong> - Great for complex applications</li>
+                </ul>
+
+                <h4>Cons:</h4>
+                <ul>
+                    <li><strong>Build Step Required</strong> - Needs webpack/vite setup</li>
+                    <li><strong>Dependencies</strong> - Requires npm packages</li>
+                    <li><strong>Learning Curve</strong> - JSX, hooks, lifecycle methods</li>
+                    <li><strong>Bundle Size</strong> - React + dependencies = 40KB+ gzipped</li>
+                    <li><strong>Configuration Complexity</strong> - Can be complex to set up</li>
+                    <li><strong>Overkill for Simple UIs</strong> - Too much for basic forms</li>
+                </ul>
+
+                <h4>Best For:</h4>
+                <ul>
+                    <li>Complex, interactive applications</li>
+                    <li>Dashboards with real-time updates</li>
+                    <li>Large-scale frontend projects</li>
+                    <li>Teams experienced with JavaScript</li>
+                    <li>Applications needing component reuse</li>
+                    <li>Long-term projects needing maintainability</li>
+                </ul>
+
+                <h4>Quick Example:</h4>
+                <pre><code>import React, { useState } from 'react';
+
+function AgentUI() {
+    const [query, setQuery] = useState('');
+    const [response, setResponse] = useState('');
+    const [agent, setAgent] = useState('sdk');
+
+    async function handleSubmit() {
+        const res = await fetch('/api/agents/query', {
+            method: 'POST',
+            body: JSON.stringify({query, agent})
+        });
+        const data = await res.json();
+        setResponse(data.response);
+    }
+
+    return (
+        &lt;&gt;
+            &lt;input value={query}
+                   onChange={e =&gt; setQuery(e.target.value)} /&gt;
+            &lt;select value={agent}
+                    onChange={e =&gt; setAgent(e.target.value)}&gt;
+                &lt;option value="sdk"&gt;SDK&lt;/option&gt;
+                &lt;option value="langchain"&gt;LangChain&lt;/option&gt;
+            &lt;/select&gt;
+            &lt;button onClick={handleSubmit}&gt;Search&lt;/button&gt;
+            &lt;div&gt;{response}&lt;/div&gt;
+        &lt;/&gt;
+    );
+}</code></pre>
+
+                <hr style="margin: 30px 0; border: 1px solid #ddd;">
+
+                <h3>Framework Selection Decision Tree</h3>
+                <pre><code>Backend Framework?
+├─ Need REST API only?
+│  ├─ YES → FastAPI ✓ (fast, async, auto-docs)
+│  └─ NO → Go to next question
+├─ Need full web app with database?
+│  ├─ YES → Django ✓ (batteries-included)
+│  └─ NO → Go to next question
+└─ Quick prototype or simple server?
+   ├─ YES → Flask ✓ (minimal, easy)
+   └─ NO → FastAPI (default choice)
+
+Frontend Framework?
+├─ Simple form/widget?
+│  ├─ YES → Vanilla HTML/JS ✓ (no build needed)
+│  └─ NO → Go to next question
+├─ Complex interactive app?
+│  ├─ YES → React ✓ (most mature, most jobs)
+│  └─ NO → Vanilla HTML/JS
+└─ Team experience with modern JS?
+   ├─ YES → React or Vue
+   └─ NO → Vanilla HTML/JS or Flask templates</code></pre>
+
+                <h3>Our Implementation Choices</h3>
+                <p><strong>Why we chose FastAPI + Vanilla HTML/JavaScript:</strong></p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr style="background-color: #f0f0f0;">
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Criterion</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Choice</th>
+                        <th style="border: 1px solid #ddd; padding: 10px; text-align: left;">Reason</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Backend</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">FastAPI</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Perfect for REST APIs, auto-docs, type safety, modern Python</td>
+                    </tr>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>Frontend</strong></td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Vanilla HTML/JS</td>
+                        <td style="border: 1px solid #ddd; padding: 10px;">Simple UI, no build step, minimal deployment, easy to understand</td>
+                    </tr>
+                </table>
+
+                <h4>Trade-offs We Made:</h4>
+                <ul>
+                    <li><strong>Chose Simplicity</strong> - Single HTML file vs React SPA</li>
+                    <li><strong>Chose Speed</strong> - Fast API response with auto-validation vs Flask</li>
+                    <li><strong>Chose Modern Python</strong> - FastAPI over Django for focused API</li>
+                    <li><strong>Chose Easy Deployment</strong> - No build step needed</li>
+                </ul>
+
+                <h3>Alternative Architectures</h3>
+
+                <h4>If You Wanted More Complex UI:</h4>
+                <pre><code>FastAPI (Backend) + React (Frontend)
+├─ Backend: FastAPI server with REST API
+│  └─ Same endpoints, same structure
+├─ Frontend: React SPA
+│  ├─ Components for query form
+│  ├─ State management for responses
+│  ├─ Real-time updates with WebSockets (optional)
+│  └─ Build with: npm create vite@latest
+└─ Development: npm run dev + uvicorn</code></pre>
+
+                <h4>If You Wanted Maximum Simplicity:</h4>
+                <pre><code>Flask (Backend) + Vanilla HTML (Frontend)
+├─ Backend: Flask with 4 endpoints
+│  ├─ Similar to FastAPI but simpler
+│  ├─ No auto-validation (more code)
+│  └─ Synchronous execution
+├─ Frontend: Same HTML file
+│  └─ Identical JavaScript, works with any backend
+└─ Development: flask run</code></pre>
+
+                <h4>If You Needed Full-Featured App:</h4>
+                <pre><code>Django + Django REST Framework + React
+├─ Backend: Django
+│  ├─ Database models
+│  ├─ Authentication
+│  ├─ Admin interface
+│  └─ REST API via DRF
+├─ Frontend: React
+│  ├─ Complex UI components
+│  ├─ State management (Redux/Zustand)
+│  └─ Build with Vite/Webpack
+└─ Development: python manage.py runserver + npm run dev</code></pre>
+
+                <h3>Comparison Summary</h3>
+
+                <p><strong>FastAPI + Vanilla JS (Ours):</strong></p>
+                <ul>
+                    <li>✅ Fastest to deploy (single file)</li>
+                    <li>✅ Easiest to understand</li>
+                    <li>✅ Best for learning</li>
+                    <li>✅ Lowest dependency burden</li>
+                    <li>⚠️ Limited for complex UIs</li>
+                </ul>
+
+                <p><strong>FastAPI + React:</strong></p>
+                <ul>
+                    <li>✅ Best for interactive features</li>
+                    <li>✅ Modern, scalable architecture</li>
+                    <li>✅ Component reusability</li>
+                    <li>⚠️ Requires build step</li>
+                    <li>⚠️ More complexity</li>
+                </ul>
+
+                <p><strong>Flask + Vanilla JS:</strong></p>
+                <ul>
+                    <li>✅ Minimal framework</li>
+                    <li>✅ No build step</li>
+                    <li>✅ Great for learning</li>
+                    <li>⚠️ Manual validation</li>
+                    <li>⚠️ Less typing support</li>
+                </ul>
+
+                <p><strong>Django + DRF + React:</strong></p>
+                <ul>
+                    <li>✅ Full-featured platform</li>
+                    <li>✅ Enterprise-ready</li>
+                    <li>✅ Built-in admin</li>
+                    <li>⚠️ Steep learning curve</li>
+                    <li>⚠️ Overkill for simple APIs</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Key Takeaway:</strong> Choose your framework based on your specific needs, team experience, and project scale. There's no "best" framework—only the best choice for YOUR situation.
                 </div>
             </div>
 
